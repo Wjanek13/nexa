@@ -1,5 +1,31 @@
 #include <stdio.h>
 #include <unistd.h>
+#include <stdbool.h>
+
+typedef enum {
+  FUNCTION = 0,
+  VARIABLE_CONST,
+  VARIABLE_MUT,
+  IF,
+  LOOP,
+  FOR,
+  OPEN_SCOPE,
+  CLOSE_SCOPE,
+  NAME,
+  IN,
+  EQUALS,
+  FAT_ARROW,
+  LITERAL,
+  LPAREN,
+  RPAREN,
+  LBRACK,
+  RBRACK,
+} TOKEN;
+
+typedef struct {
+  TOKEN token_id;
+  char data[128];
+} token_t;
 
 void print_usage() {
     printf("Usage:\nnexa <file>");
