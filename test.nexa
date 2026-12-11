@@ -1,0 +1,35 @@
+// Variables
+let name = "Jan"
+let age = 18
+
+// Mutable variables
+var score = 0
+score = score + 10
+
+// Functions
+fn greet(name) {
+    return "Hello, {name}!"
+}
+
+// Short functions
+fn add(a, b) => a + b
+
+// Conditions
+if age >= 18 {
+    print("Adult")
+} else {
+    print("Minor")
+}
+
+// Loops
+loop i in 0..10 {
+    print(i)
+}
+
+// Lists
+let numbers = [1, 2, 3, 4]
+
+// Iteration
+for number in numbers {
+    print(number)
+}
