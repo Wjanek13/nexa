@@ -42,7 +42,7 @@ std::vector<token_t> tokenize(std::string& str) {
     std::vector<token_t> tokens;
     std::string buf;
 
-    for (int i = 0; i < str.length(); i++) {
+    for (size_t i = 0; i < str.length(); i++) {
         char c = str.at(i);
         if(std::isalpha(c)) {
             buf.push_back(c);
@@ -53,7 +53,7 @@ std::vector<token_t> tokenize(std::string& str) {
             }
             i--;
             if (buf == "return") {
-                tokens.push_back({.type = TokenType::RETURN});
+                tokens.push_back({.type = TokenType::RETURN, .value=""});
                 buf.clear();
                 continue;
             } else {
@@ -64,8 +64,8 @@ std::vector<token_t> tokenize(std::string& str) {
         else if (std::isdigit(c)) {
             buf.push_back(c);
             i++;
-            while(std::isdigit(str.at(c))) {
-                buf.push_back(str.at(c));
+            while (i < str.length() && std::isalnum(str.at(i))) {
+                buf.push_back(str.at(i));
                 i++;
             }
             i--;
@@ -80,8 +80,6 @@ std::vector<token_t> tokenize(std::string& str) {
 }
 
 int main(int argc, char **argv) {
-    const int char_buf = 100;
-
     if (argc < 2) {
         print_usage();
         return EXIT_FAILURE;
