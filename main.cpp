@@ -6,6 +6,7 @@
 #include <optional>
 #include <sstream>
 #include <iostream>
+#include <cctype>
 #include <fstream>
 
 typedef enum {
@@ -18,7 +19,7 @@ typedef enum {
   FOR,
   OPEN_SCOPE,
   CLOSE_SCOPE,
-  NAME,
+  INITIALIZER,
   IN,
   EQUALS,
   FAT_ARROW,
@@ -27,6 +28,8 @@ typedef enum {
   RPAREN,
   LBRACK,
   RBRACK,
+  ELSE,
+  ELIF
 } TokenType;
 
 typedef struct {
@@ -44,10 +47,40 @@ std::vector<token_t> tokenize(std::string& str) {
 
     for (size_t i = 0; i < str.length(); i++) {
         char c = str.at(i);
-        if(std::isalpha(c)) {
+
+        if (c == '=') {
+            if (i + 1 < str.length() && str[i + 1] == '>') {
+                tokens.push_back({.type = TokenType::FAT_ARROW, .value = ""});
+                i++;
+                continue;
+            } else {
+                tokens.push_back({.type = TokenType::EQUALS, .value = ""});
+                continue;
+            }
+        }
+
+        if (c == '(') {
+            tokens.push_back({.type = TokenType::LPAREN, .value = ""});
+        }
+        else if (c == ')') {
+            tokens.push_back({.type = TokenType::RPAREN, .value = ""});
+        }
+        else if (c == '{') {
+            tokens.push_back({.type = TokenType::OPEN_SCOPE, .value = ""});
+        }
+        else if (c == '}') {
+            tokens.push_back({.type = TokenType::CLOSE_SCOPE, .value = ""});
+        }
+        else if (c == '[') {
+            tokens.push_back({.type = TokenType::LBRACK, .value = ""});
+        }
+        else if (c == ']') {
+            tokens.push_back({.type = TokenType::RBRACK, .value = ""});
+        }
+        else if(std::isalpha(c)) {
             buf.push_back(c);
             i++;
-            while (std::isalnum(str.at(i))) {
+            while (i < str.length() && std::isalnum(str.at(i))) {
                 buf.push_back(str.at(i));
                 i++;
             }
@@ -56,9 +89,38 @@ std::vector<token_t> tokenize(std::string& str) {
                 tokens.push_back({.type = TokenType::RETURN, .value=""});
                 buf.clear();
                 continue;
+            } else if (buf == "if") {
+                tokens.push_back({.type = TokenType::IF, .value=""});
+                buf.clear();
+                continue;
+            } else if (buf == "fn") {
+                tokens.push_back({.type = TokenType::FUNCTION, .value=""});
+                buf.clear();
+                continue;
+            } else if (buf == "loop") {
+                tokens.push_back({.type = TokenType::LOOP, .value=""});
+                buf.clear();
+                continue;
+            } else if (buf == "for") {
+                tokens.push_back({.type = TokenType::FOR, .value=""});
+                buf.clear();
+                continue;
+            } else if (buf == "let") {
+                tokens.push_back({.type = TokenType::VARIABLE_CONST, .value=""});
+                buf.clear();
+                continue;
+            } else if (buf == "var") {
+                tokens.push_back({.type = TokenType::VARIABLE_MUT, .value=""});
+                buf.clear();
+                continue;
+            } else if (buf == "in") {
+                tokens.push_back({.type = TokenType::IN, .value=""});
+                buf.clear();
+                continue;
             } else {
-                std::cerr << "Not implemented\n";
-                exit(EXIT_FAILURE);
+                tokens.push_back({.type = TokenType::INITIALIZER, .value=buf});
+                buf.clear();
+                continue;
             }
         }
         else if (std::isdigit(c)) {

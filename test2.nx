@@ -1,1 +1,1 @@
-return 67
+fn greet(name)
