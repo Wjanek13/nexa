@@ -1,4 +1,1 @@
-fn greet(name) // function
-
-/* idk
-a */
+return 67 // returning 0
