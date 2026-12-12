@@ -1,6 +1,6 @@
 build:
-	gcc main.c -o nexa
+	g++ main.cpp -o nexa
 run:
-	./nexa
+	./nexa test2.nx
 clean:
 	rm -f nexa
