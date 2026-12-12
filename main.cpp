@@ -48,6 +48,27 @@ std::vector<token_t> tokenize(std::string& str) {
     for (size_t i = 0; i < str.length(); i++) {
         char c = str.at(i);
 
+        if (c == '/' && i + 1 < str.length() && str[i + 1] == '/') {
+            while (i < str.length() && str[i] != '\n') {
+                i++;
+            }
+            continue;
+        }
+
+        if (c == '/' && i + 1 < str.length() && str[i + 1] == '*') {
+            i += 2;
+
+            while (i + 1 < str.length()) {
+                if (str[i] == '*' && str[i + 1] == '/') {
+                    i++;
+                    break;
+                }
+                i++;
+            }
+
+            continue;
+        }
+
         if (c == '=') {
             if (i + 1 < str.length() && str[i + 1] == '>') {
                 tokens.push_back({.type = TokenType::FAT_ARROW, .value = ""});
