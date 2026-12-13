@@ -58,10 +58,12 @@ int main(int argc, char **argv) {
     if(file_output) {
         {
           std::fstream file(output_file_name + ".asm", std::ios::out);
-          file << tokens_to_asm(tokens);
+          file << generate(tokens);
         }
         std::string nasm = "nasm -felf64 " + output_file_name + ".asm -o " + output_file_name + ".o";
-        std::string ld = "ld -o " + output_file_name + " " + output_file_name + ".o";
+        std::string ld = "ld -s -z max-page-size=0x1000 -o " +
+                 output_file_name + " " +
+                 output_file_name + ".o";
         std::cout << "[RUN] " << nasm << '\n';
         system(nasm.c_str());
         std::cout << "[RUN] " << ld << '\n';
@@ -73,13 +75,13 @@ int main(int argc, char **argv) {
         }
 
     } else if(text_output) {
-      std::cout << '\n' << tokens_to_asm(tokens) << '\n';
+      std::cout << '\n' << generate(tokens) << '\n';
     } else {
       std::cout << "SOMETHING WENT WRONG!\n";
       std::exit(1);
     }
 
-    
+
 
     return EXIT_SUCCESS;
 }

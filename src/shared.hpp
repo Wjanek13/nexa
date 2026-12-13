@@ -6,6 +6,7 @@
 typedef enum {
   FUNCTION = 0,
   RETURN,
+  EXIT,
   VARIABLE_CONST,
   VARIABLE_MUT,
   IF,
@@ -38,4 +39,4 @@ typedef struct {
 } token_t;
 
 std::vector<token_t> tokenize(std::string& str);
-std::string tokens_to_asm(const std::vector<token_t> tokens);
+std::string generate(const std::vector<token_t> tokens);

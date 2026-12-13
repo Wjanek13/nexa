@@ -1,1 +1,1 @@
-return 67 // returning 0
+exit 67 // returning 0
