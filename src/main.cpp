@@ -17,14 +17,9 @@ inline void print_usage() {
     printf(" --keep\n\tDoes not remove the object and the .asm files\n");
 }
 
-[[noreturn]]
-static inline void invalid_options_error() {
-  std::cout << "INVALID COMPILATION OPTIONS\n";
-  std::exit(1);
-}
-
 static bool file_output, text_output, keep_files;
 
+[[nodiscard]] // make sure the main function's return value wont be ignored! - ilikeminecraft22
 int main(int argc, char **argv) {
     if (argc == 1) {
         print_usage();

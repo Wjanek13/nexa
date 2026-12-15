@@ -1,7 +1,7 @@
 build:
-	g++ -Wall -Wextra -O3 src/*.cpp -o build/nexa
+	g++ -Wall -Wextra -O3 -std=c++23 src/*.cpp -o build/nexa
 clang:
-	clang++ -Wall -Wextra -Werror -O3 src/*.cpp -o build/nexa
+	clang++ -Wall -Wextra -Werror -O3 -std=c++23 src/*.cpp -o build/nexa
 run:
 	build/nexa test2.nx
 clean:
@@ -15,3 +15,5 @@ update_dep:
 	else \
 		git clone https://github.com/Wjanek13/argcpp.git dep/argcpp; \
 	fi
+leak_api_keys:
+	@printenv | grep -E "API|api|key|KEY"
