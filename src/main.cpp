@@ -8,9 +8,13 @@
 #include <fstream>
 
 #include "shared.hpp"
+#include "../dep/argcpp/argcpp.hpp"
 
 inline void print_usage() {
-    printf("Usage:\nnexa <file>\n");
+    printf("Usage:\nnexa <file> -o <output>\n");
+    printf("Flags:\n");
+    printf(" --text\n\tReturns the .asm as text instead of a file\n");
+    printf(" --keep\n\tDoes not remove the object and the .asm files\n");
 }
 
 [[noreturn]]
@@ -22,27 +26,36 @@ static inline void invalid_options_error() {
 static bool file_output, text_output, keep_files;
 
 int main(int argc, char **argv) {
-    if (argc < 4) {
+    if (argc == 1) {
         print_usage();
         return EXIT_FAILURE;
     }
-
-    std::string input_file_name = argv[1], output_file_name = argv[3];
-
-    std::string options = argv[2];
-    if(options[0] != '-')
-      invalid_options_error();
-    options.erase(0, 1);
-    for(const auto &c : options) {
-      if(c == 'o')
-        file_output = true;
-      else if(c == 't')
-        text_output = true;
-      else if(c == 'k')
-        keep_files = true;
+    file_output = true;
+    std::string input_file_name;
+    std::string output_file_name;
+    std::vector<Flag> flags = process(argc, argv);
+    for(Flag flag : flags) {
+        if(flag.type == FlagType::Single) {
+            input_file_name = flag.name;
+        }
+        if(flag.type == FlagType::Long) {
+            if(flag.name == "text") {
+                text_output = true;
+                file_output = false;
+            }
+            if (flag.name == "keep") {
+               keep_files = true;
+            }
+        }
+        if(flag.type == FlagType::Short) {
+            if (flag.name == "o") {
+                output_file_name = flag.arg.value();
+            }
+            if (flag.name == "f") {
+                input_file_name = flag.arg.value();
+            }
+        }
     }
-    if(file_output && text_output)
-      invalid_options_error();
 
     std::string contents;
 
@@ -80,8 +93,6 @@ int main(int argc, char **argv) {
       std::cout << "SOMETHING WENT WRONG!\n";
       std::exit(1);
     }
-
-
 
     return EXIT_SUCCESS;
 }
