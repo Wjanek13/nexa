@@ -85,8 +85,8 @@ int main(int argc, char **argv) {
     } else if(text_output) {
       std::cout << '\n' << generate(tokens) << '\n';
     } else {
-      std::cout << "SOMETHING WENT WRONG!\n";
-      std::exit(1);
+      std::cerr << "SOMETHING WENT WRONG!\n";
+      std::exit(EXIT_FAILURE);
     }
 
     return EXIT_SUCCESS;
