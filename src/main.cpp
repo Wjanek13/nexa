@@ -79,7 +79,7 @@ int main(int argc, char **argv) {
           std::fstream file(output_file_name + ".c", std::ios::out);
           file << generate(tokens);
         }
-        std::string c = ccompiler + output_file_name + ".c -o " + output_file_name + " -nostdlib";
+        std::string c = ccompiler + ' ' + output_file_name + ".c -o " + output_file_name + " -nostdlib -ffreestanding -no-pie -fno-stack-protector -static";
         runcmd(c.c_str());
         if(!keep_files) {
           std::remove(((std::string)(output_file_name + ".c")).c_str());
