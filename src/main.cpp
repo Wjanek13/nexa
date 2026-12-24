@@ -6,6 +6,7 @@
 #include <sstream>
 #include <iostream>
 #include <fstream>
+#include "colours.hpp"
 
 #include "shared.hpp"
 #include "../dep/argcpp/argcpp.hpp"
@@ -13,11 +14,18 @@
 inline void print_usage() {
     printf("Usage:\nnexa <file> -o <output>\n");
     printf("Flags:\n");
-    printf(" --text\n\tReturns the .asm as text instead of a file\n");
-    printf(" --keep\n\tDoes not remove the object and the .asm files\n");
+    printf(" --text\n\tReturns the .c as text instead of a file\n");
+    printf(" --keep\n\tDoes not remove the .c files\n");
+    printf(" --compiler\n\tSpecify a C compiler\n");
 }
 
 static bool file_output, text_output, keep_files;
+static std::string ccompiler = "gcc";
+
+inline void runcmd(const char *cmd) {
+    std::cout << '[' << Colour::Cyan << "RUN" << Control::ColourReset << "] => " << cmd << '\n';
+    system(cmd);
+}
 
 [[nodiscard]] // make sure the main function's return value wont be ignored! - ilikeminecraft22
 int main(int argc, char **argv) {
@@ -40,6 +48,9 @@ int main(int argc, char **argv) {
             }
             if (flag.name == "keep") {
                keep_files = true;
+            }
+            if(flag.name == "compiler" && flag.arg.has_value()) {
+                ccompiler = flag.arg.value();
             }
         }
         if(flag.type == FlagType::Short) {
@@ -65,21 +76,13 @@ int main(int argc, char **argv) {
 
     if(file_output) {
         {
-          std::fstream file(output_file_name + ".asm", std::ios::out);
+          std::fstream file(output_file_name + ".c", std::ios::out);
           file << generate(tokens);
         }
-        std::string nasm = "nasm -felf64 " + output_file_name + ".asm -o " + output_file_name + ".o";
-        std::string ld = "ld -s -z max-page-size=0x1000 -o " +
-                 output_file_name + " " +
-                 output_file_name + ".o";
-        std::cout << "[RUN] " << nasm << '\n';
-        system(nasm.c_str());
-        std::cout << "[RUN] " << ld << '\n';
-        system(ld.c_str());
-
+        std::string c = ccompiler + output_file_name + ".c -o " + output_file_name + " -nostdlib";
+        runcmd(c.c_str());
         if(!keep_files) {
-          std::remove(((std::string)(output_file_name + ".asm")).c_str());
-          std::remove(((std::string)(output_file_name + ".o")).c_str());
+          std::remove(((std::string)(output_file_name + ".c")).c_str());
         }
 
     } else if(text_output) {
