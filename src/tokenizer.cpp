@@ -87,7 +87,7 @@ std::vector<token_t> tokenize(std::string& str) {
             tokens.push_back({.type = TokenType::DIVIDE, .value = ""});
             continue;
         }
-        else if(std::isalpha(c)) {
+        else if(std::isalpha(c) || c == '_') {
             buf.push_back(c);
             i++;
             while (i < str.length() && std::isalnum(str.at(i))) {

@@ -63,7 +63,7 @@ int main(int argc, char **argv) {
         }
     }
 
-    std::string contents;
+    std::string contents = "";
 
     {
         std::stringstream contents_stream;
@@ -72,14 +72,14 @@ int main(int argc, char **argv) {
         contents = contents_stream.str();
     }
 
-    std::vector<token_t> tokens = tokenize(contents);
+    auto tokens = tokenize(contents);
 
     if(file_output) {
         {
           std::fstream file(output_file_name + ".c", std::ios::out);
           file << generate(tokens);
         }
-        std::string c = ccompiler + ' ' + output_file_name + ".c -o " + output_file_name + " -nostdlib -ffreestanding -no-pie -fno-stack-protector -static";
+        std::string c = ccompiler + ' ' + output_file_name + ".c -o " + output_file_name + " -nostdlib -ffreestanding -fno-stack-protector -Wl,--gc-sections -static";
         runcmd(c.c_str());
         if(!keep_files) {
           std::remove(((std::string)(output_file_name + ".c")).c_str());

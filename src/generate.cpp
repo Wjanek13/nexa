@@ -2,6 +2,10 @@
 #include <iostream>
 #include <sstream>
 
+// static void print_token(const token_t &t) {
+//     std::cout << '[' << t.type << ',' << t.value.value_or("") << "]\n";
+// }
+
 std::string generate(const std::vector<token_t> tokens) {
     std::stringstream output;
     output << "/*\n"
@@ -9,6 +13,9 @@ std::string generate(const std::vector<token_t> tokens) {
                "* Credits: ilikeminecraft22, wjanek13\n"
                "*/\n";
     output << "#include \"stdlib/syscall.h\" /* Automatic include of syscalls into the file. */\n";
+
+    std::cout << tokens.size() << '\n';
+
     for (size_t i = 0; i < tokens.size(); ++i) {
         const token_t token = tokens.at(i);
         if (token.type == TokenType::EXIT) {
@@ -20,6 +27,51 @@ std::string generate(const std::vector<token_t> tokens) {
                 std::cerr << "Expected INT_LIT after EXIT\n";
                 std::exit(EXIT_FAILURE);
             }
+        }
+        else if (token.type == TokenType::FUNCTION) {
+            if (i + 2 >= tokens.size())
+                throw std::runtime_error("Incomplete function declaration");
+
+            i++; // FUNCTION -> function name
+            const std::string fnname = tokens.at(i).value.value_or("");
+
+            i++; // function name -> LPAREN
+
+            if (tokens.at(i).type != TokenType::LPAREN)
+                throw std::runtime_error("Expected '(' after function name");
+
+            i++; // LPAREN -> first argment
+
+            std::vector<std::string> args;
+
+            while (i < tokens.size() && tokens.at(i).type != TokenType::RPAREN) {
+                if (tokens.at(i).type == TokenType::INITIALIZER)
+                    args.push_back(tokens.at(i).value.value_or(""));
+
+                i++;
+            }
+
+            if (i >= tokens.size())
+                throw std::runtime_error("Expected ')' after function arguments");
+
+            output << "void " << fnname << '(';
+
+            for (size_t j = 0; j < args.size(); j++) {
+                output << args[j];
+
+                if (j + 1 < args.size())
+                    output << ", ";
+            }
+
+            output << ')';
+
+            i--; // let le outer loop process the next token!!
+        }
+        else if(token.type == TokenType::OPEN_SCOPE) {
+            output << " {\n";
+        }
+        else if(token.type == TokenType::CLOSE_SCOPE) {
+            output << "}\n";
         }
     }
     return output.str();

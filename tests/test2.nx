@@ -1,1 +1,3 @@
-exit 67 // returning 0
+fn _start() {
+    exit 67 // returning 0
+}
