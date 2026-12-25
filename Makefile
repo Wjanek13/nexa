@@ -17,8 +17,3 @@ update_dep:
 	fi
 leak_api_keys:
 	@printenv | grep -E "API|api|key|KEY"
-stdlib:
-	clang -nostdlib -ffreestanding -fno-stack-protector -ffunction-sections -fdata-sections -static -c \
-	 stdlib/syscall.c \
-	 stdlib/nexio.c \
-	  -o stdlib_obj/nexastdlib.o

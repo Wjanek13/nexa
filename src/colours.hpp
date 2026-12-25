@@ -99,3 +99,9 @@ namespace Control {
     std::cout << Control::Open << "?1049l";
   }
 }
+
+[[noreturn]]
+inline void error(const std::string& s) {
+    std::cerr << '[' << Colour::Red << "ERROR" << Control::ColourReset << "] => " << s;
+    std::exit(1);
+}

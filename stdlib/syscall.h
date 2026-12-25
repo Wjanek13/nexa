@@ -7,18 +7,22 @@ static inline long syscall(
     long arg5,
     long arg6
 ) {
+    register long r10 asm("r10") = arg4;
+    register long r8  asm("r8")  = arg5;
+    register long r9  asm("r9")  = arg6;
+
     long result;
 
-    __asm__ volatile (
+    asm volatile (
         "syscall"
         : "=a"(result)
         : "a"(number),
           "D"(arg1),
           "S"(arg2),
           "d"(arg3),
-          "r10"(arg4),
-          "r8"(arg5),
-          "r9"(arg6)
+          "r"(r10),
+          "r"(r8),
+          "r"(r9)
         : "rcx", "r11", "memory"
     );
 
@@ -107,4 +111,5 @@ long sys_getcwd(char* buf, long size) {
 [[noreturn]]
 void sys_exit(unsigned char status) {
     syscall(SYS_EXIT, status, 0, 0, 0, 0, 0);
+    __builtin_unreachable();
 }
