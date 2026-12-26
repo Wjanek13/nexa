@@ -30,7 +30,8 @@ typedef enum {
   SUBTRACT,
   DIVIDE,
   MULTIPLY,
-  MODULO
+  MODULO,
+  STR_LITERAL
 } TokenType;
 
 typedef struct {

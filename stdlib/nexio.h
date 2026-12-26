@@ -6,7 +6,7 @@ void print(const char *c) { // WOOHOOO PRINT
     if(!c)
         return;
     long long len = 0;
-    while(*c+len != 0) {
+    while(*(c+len) != 0) {
         len++;
     }
     sys_write(STDOUT, c, len);

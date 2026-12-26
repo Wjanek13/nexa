@@ -1,15 +1,30 @@
 #include <vector>
-#include <optional>
 #include <string>
-#include <sstream>
 #include "shared.hpp"
 
 std::vector<token_t> tokenize(std::string& str) {
     std::vector<token_t> tokens;
+    std::string stringliteral_buffer;
+    bool is_in_string = false;
     std::string buf;
 
     for (size_t i = 0; i < str.length(); i++) {
         char c = str.at(i);
+
+        if (is_in_string) {
+            stringliteral_buffer.push_back(c);
+
+            if (c == '"') {
+                is_in_string = false;
+                tokens.push_back({
+                    .type = TokenType::STR_LITERAL,
+                    .value = stringliteral_buffer
+                });
+                stringliteral_buffer.clear();
+            }
+
+            continue;
+        }
 
         if (c == '/' && i + 1 < str.length() && str[i + 1] == '/') {
             while (i < str.length() && str[i] != '\n') {
@@ -87,10 +102,16 @@ std::vector<token_t> tokenize(std::string& str) {
             tokens.push_back({.type = TokenType::DIVIDE, .value = ""});
             continue;
         }
+        else if (c == '"') {
+            stringliteral_buffer.push_back('"');
+            is_in_string = true;
+            continue;
+        }
         else if(std::isalpha(c) || c == '_') {
             buf.push_back(c);
             i++;
-            while (i < str.length() && std::isalnum(str.at(i))) {
+            while (i < str.length() && (std::isalnum(static_cast<unsigned char>(str.at(i))) ||
+                    str.at(i) == '_')) {
                 buf.push_back(str.at(i));
                 i++;
             }
