@@ -1,3 +1,4 @@
 fn _start() {
+    foo(abc)
     exit 67 // returning 0
 }

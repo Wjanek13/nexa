@@ -1,4 +1,5 @@
 #include "shared.hpp"
+#include "colours.hpp"
 #include <iostream>
 #include <sstream>
 
@@ -71,6 +72,41 @@ std::string generate(const std::vector<token_t> tokens) {
         }
         else if(token.type == TokenType::CLOSE_SCOPE) {
             output << "}\n";
+        }
+        else if(token.type == TokenType::INITIALIZER) {
+            const std::string name = token.value.value();
+            if(i + 1 >= tokens.size()) {
+                error("Expected something after initializer!\n");
+            }
+            i++;
+            if(tokens.at(i).type == TokenType::LPAREN) { // FUNCTION CALL HERE
+                i++;
+                if(i + 1 >= tokens.size()) {
+                    error("Expected something after function call opening [foo(]\n");
+                }
+                std::vector<std::string> args;
+
+                while (i < tokens.size() && tokens.at(i).type != TokenType::RPAREN) {
+                    if (tokens.at(i).type == TokenType::INITIALIZER)
+                        args.push_back(tokens.at(i).value.value_or(""));
+
+                    i++;
+                }
+
+                if (i >= tokens.size())
+                    throw std::runtime_error("Expected ')' after function call arguments");
+
+                output << name << '(';
+
+                for (size_t j = 0; j < args.size(); j++) {
+                    output << args[j];
+
+                    if (j + 1 < args.size())
+                        output << ", ";
+                }
+                output << ");\n";
+                i--;
+            }
         }
     }
     return output.str();
